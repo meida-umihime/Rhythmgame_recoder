@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音ゲー スコア記録アプリ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #34495e;
+            transition: background-color 0.3s;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- フォームとボタン --- */
+        .form-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .form-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+            flex-grow: 1;
+        }
+        
+        .form-header h2#record-detail-song-name {
+            flex-grow: 1; 
+            margin-right: 10px;
+            border-bottom: 0; /* 詳細画面のH2は線なし */
+        }
+        
+        .form-header h2#song-list-title-name {
+             flex-grow: 1; 
+        }
+
+        .back-button, .add-button {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+            color: #2c3e50;
+            margin-right: 10px;
+            line-height: 1;
+        }
+        
+        .form-header .add-button {
+            background-color: #2ecc71;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 1.2em;
+            margin-right: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        input[type="text"], input[type="number"], select, textarea, input[type="datetime-local"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        button.primary-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button.primary-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        button.delete-btn {
+            background-color: #e74c3c;
+            margin-top: 10px;
+        }
+        
+        button.delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .secondary-btn {
+             background-color: #95a5a6;
+             color: white;
+             padding: 8px 12px;
+             border: none;
+             border-radius: 4px;
+             cursor: pointer;
+             font-size: 0.9em;
+             margin-left: 5px;
+        }
+
+        /* --- タイトル一覧 (Home) --- */
+        .title-card {
+            background-color: white;
+            border: 1px solid #ecf0f1;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+            position: relative;
+        }
+
+        .title-card:hover {
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .title-card h3 {
+            margin: 0 0 5px 0;
+            color: #3498db;
+            font-size: 1.2em;
+        }
+
+        .title-card-info {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .title-card-menu {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        /* --- 楽曲一覧 --- */
+        #difficulty-filter {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+        }
+        
+        .song-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            border: 1px solid #ecf0f1;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+        
+        .song-card h3 {
+            margin: 0 0 3px 0;
+            font-size: 1.1em;
+        }
+
+        .song-card-pb {
+            font-size: 0.85em;
+            color: #e67e22;
+            font-weight: bold;
+        }
+        
+        .song-card-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* --- スコア入力 (判定数型) --- */
+        .judgment-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .judgment-input-group > div {
+            flex: 1 1 45%; 
+        }
+
+        /* --- スコア詳細 --- */
+        #record-detail-screen .form-header {
+             justify-content: flex-start;
+        }
+        
+        #record-detail-screen .form-header .add-button {
+            flex-shrink: 0;
+        }
+
+        .detail-summary {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .detail-summary img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 20px;
+        }
+
+        .pb-info h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        #current-pb {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #e67e22;
+        }
+        
+        #current-pb-date {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+/* --- グラフ --- */
+        #chart-container {
+            background-color: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            /* Y軸ラベルのための左パディングを確保 */
+            padding-left: 50px; 
+            padding-right: 10px;
+            /* 【再修正 1】キャンバスのサイズを制御する親要素に max-width を設定し、横長の限界を定める */
+            max-width: 600px; 
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        #chart-container.clickable {
+            cursor: zoom-in;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            /* 【再修正 2】CSSでの高さを削除。JSで幅に合わせて解像度を設定する。 */
+            height: auto; 
+            display: block;
+        }
+
+        /* --- グラフ拡大表示用スタイル --- */
+        #chart-modal .chart-canvas {
+            border: none;
+        }
+
+        #chart-modal > div {
+            background-color: white; 
+            height: 90%; 
+            max-height: 800px;
+            width: 90%; 
+            max-width: 900px;
+            border-radius: 8px; 
+            position: absolute; 
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); 
+            padding: 20px 20px 20px 50px !important; 
+        }
+        
+        #chart-modal .chart-canvas {
+             /* モーダル内のキャンバスの高さを親要素（調整されたモーダル）の高さに合わせる */
+            height: calc(100% - 70px) !important; 
+        }
+
+        #score-chart {
+            /* 【再修正 3】高さの制御はJSに任せるため CSS は width: 100% のみ */
+            width: 100%;
+        }
+
+
+        /* --- 履歴リスト --- */
+        .record-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+        }
+        
+        .record-history-item:hover {
+            background-color: #ecf0f1;
+        }
+        
+        .record-history-item.pb-highlight {
+            background-color: #fffbe6;
+            border-left-color: #f1c40f;
+            font-weight: bold;
+        }
+
+        .record-date {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            margin-right: 10px;
+        }
+        
+        .record-score-display {
+            color: #3498db;
+            font-size: 1.1em;
+            margin-right: 5px;
+        }
+
+        .record-memo-icon {
+            font-size: 1em;
+            color: #2ecc71;
+            margin-left: 5px;
+        }
+        
+        /* --- グラフ拡大表示用スタイル --- */
+        #chart-modal .chart-canvas {
+            border: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎮 音ゲー スコアレコーダー</h1>
+    </header>
+
+    <main>
+        
+        <section id="home-screen" class="screen">
+            <div class="form-header">
+                <h2>登録タイトル一覧</h2>
+                <button class="add-button" onclick="showScreen('title-add-screen')">+</button>
+            </div>
+            <div id="title-list-container">
+                </div>
+        </section>
+
+        <section id="title-add-screen" class="screen">
+            <div class="form-header">
+                <span class="back-button" onclick="showScreen('home-screen')">⬅️</span>
+                <h2 id="title-form-heading">新規タイトル追加</h2>
+            </div>
+            
+            <form id="title-form">
+                <input type="hidden" id="title-id" value="">
+                
+                <div class="form-group">
+                    <label for="title-name">ゲーム名/タイトル名</label>
+                    <input type="text" id="title-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="difficulty-names">難易度リスト (カンマ区切り)</label>
+                    <input type="text" id="difficulty-names" placeholder="例: EASY, NORMAL, HARD, EXPERT" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="score-type">スコアの記録形式</label>
+                    <select id="score-type" onchange="toggleScoreConfig()">
+                        <option value="rate">達成率 (%)</option>
+                        <option value="score">スコア (点数)</option>
+                        <option value="judgment">判定数 (GREAT, GOOD, MISSなど)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="has-combo">
+                        最大コンボ数を記録する
+                    </label>
+                </div>
+
+                <div id="score-config-rate" class="score-config">
+                    <div class="form-group">
+                        <label for="rate-decimals">達成率の小数点以下の桁数</label>
+                        <input type="number" id="rate-decimals" min="0" max="6" value="2" required>
+                    </div>
+                </div>
+
+                <div id="score-config-score" class="score-config" style="display:none;">
+                    <div class="form-group">
+                        <label for="score-max">満点スコア (例: 1000000)</label>
+                        <input type="number" id="score-max" min="1000" value="1000000" required>
+                    </div>
+                </div>
+
+                <div id="score-config-judgment" class="score-config" style="display:none;">
+                    <div class="form-group">
+                        <label for="judgment-types">判定の種類 (カンマ区切り)</label>
+                        <input type="text" id="judgment-types" placeholder="例: PERFECT, GREAT, GOOD, MISS" value="PERFECT, GREAT, GOOD, MISS" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="primary-btn">登録/更新</button>
+                <button type="button" class="primary-btn delete-btn" id="title-delete-btn" onclick="deleteTitle()" style="display:none;">タイトルを削除</button>
+            </form>
+        </section>
+
+        <section id="song-list-screen" class="screen">
+            <div class="form-header">
+                <span class="back-button" onclick="showScreen('home-screen')">⬅️</span>
+                <h2 id="song-list-title-name">楽曲一覧</h2>
+                <button class="add-button" onclick="initSongForm()">+</button>
+            </div>
+            
+            <select id="difficulty-filter" onchange="renderSongList(currentTitleId)"></select>
+
+            <div id="song-list-container">
+                </div>
+        </section>
+
+        <section id="song-add-screen" class="screen">
+            <div class="form-header">
+                <span class="back-button" onclick="showScreen('song-list-screen', currentTitleId)">⬅️</span>
+                <h2 id="song-form-heading">新規楽曲登録</h2>
+            </div>
+            
+            <form id="song-form">
+                <input type="hidden" id="song-id" value="">
+                
+                <div class="form-group">
+                    <label for="song-name">曲名</label>
+                    <input type="text" id="song-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="song-difficulty">難易度</label>
+                    <select id="song-difficulty" required>
+                        </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="song-image">ジャケット画像URL (任意)</label>
+                    <input type="text" id="song-image" placeholder="https://example.com/jacket.png">
+                </div>
+
+                <button type="submit" class="primary-btn">登録/更新</button>
+                <button type="button" class="primary-btn delete-btn" id="song-delete-btn" onclick="deleteSong()" style="display:none;">楽曲を削除</button>
+            </form>
+        </section>
+
+        <section id="record-detail-screen" class="screen">
+            <div class="form-header">
+                <span class="back-button" onclick="showScreen('song-list-screen', currentTitleId)">⬅️</span>
+                <h2 id="record-detail-song-name">スコア履歴</h2>
+                <button class="add-button" onclick="showScreen('record-add-screen', currentSongId)">+</button>
+            </div>
+            
+            <div class="detail-summary">
+                <img id="jacket-image" src="" alt="Jacket Image">
+                <div class="pb-info">
+                    <h3>現在の自己ベスト (PB)</h3>
+                    <div id="current-pb">未プレイ</div>
+                    <div id="current-pb-date"></div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 0;">スコア推移グラフ (クリックで拡大)</h3>
+            <div id="chart-container" style="text-align: center;">
+                <canvas id="score-chart" width="500" height="250" class="chart-canvas"></canvas>
+            </div>
+
+            <h3>プレイ履歴</h3>
+            <div id="record-history-list">
+                </div>
+        </section>
+
+        <section id="record-add-screen" class="screen">
+            <div class="form-header">
+                <span class="back-button" onclick="showScreen('record-detail-screen', currentSongId)">⬅️</span>
+                <h2 id="record-form-heading">新規スコア登録</h2>
+            </div>
+            
+            <form id="record-form">
+                <input type="hidden" id="record-id" value="">
+                <h3 id="record-target-song-info" style="color: #3498db; margin-top: 0;">曲名</h3>
+
+                <div class="form-group">
+                    <label for="record-played-at">プレイ日時</label>
+                    <input type="datetime-local" id="record-played-at" required>
+                </div>
+                
+                <div id="record-score-input-container">
+                    </div>
+                
+                <div class="form-group" id="record-combo-group">
+                    <label for="record-max-combo">最大コンボ数</label>
+                    <input type="number" id="record-max-combo" min="0" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="record-memo">メモ (任意)</label>
+                    <textarea id="record-memo" rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="primary-btn">記録/更新</button>
+                <button type="button" class="primary-btn delete-btn" id="record-delete-btn" onclick="deleteRecord()" style="display:none;">記録を削除</button>
+            </form>
+        </section>
+
+        <div id="chart-modal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.9); z-index: 2000; padding: 20px;">
+            <div style="background-color: white; height: 100%; border-radius: 8px; position: relative;">
+                <button onclick="closeModal()" style="position: absolute; top: 10px; right: 10px; background: #e74c3c; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; z-index: 2001;">閉じる (ESC)</button>
+                <h3 id="modal-chart-title" style="padding: 20px 60px 0 20px; margin: 0; color: #2c3e50;"></h3>
+                <div id="chart-container" style="text-align: center;">
+    <canvas id="score-chart" class="chart-canvas"></canvas>
+</div>
+            </div>
+        </div>
+        
+    </main>
+
+    <script>
+        // --- JavaScript ロジック (最終修正版) ---
+
+        const DATA_KEY = 'rhythm_game_best_score_app_data';
+        const IMAGE_PLACEHOLDER = 'https://via.placeholder.com/150x100?text=NO+IMAGE'; 
+
+        let appData = {
+            titles: [],
+            songs: [],
+            records: []
+        };
+
+        let currentTitleId = null; 
+        let currentSongId = null; 
+
+        // --- データ/ユーティリティ関数 ---
+
+        function loadData() {
+            const json = localStorage.getItem(DATA_KEY);
+            if (json) {
+                appData = JSON.parse(json);
+                // データの整合性を保つため、レコードを日付順にソート
+                appData.records.sort((a, b) => new Date(a.playedAt) - new Date(b.playedAt));
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        function formatDateTime(datetimeStr) {
+            if (!datetimeStr) return '-';
+            const d = new Date(datetimeStr);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const hour = String(d.getHours()).padStart(2, '0');
+            const minute = String(d.getMinutes()).padStart(2, '0');
+            return `${year}/${month}/${day} ${hour}:${minute}`;
+        }
+
+
+        /**
+         * スコア/達成率を適切な書式で整形する
+         * @param {object} record - Recordオブジェクト
+         * @param {object} title - Titleオブジェクト
+         * @returns {string} 整形されたスコア文字列
+         */
+        function formatScore(record, title) {
+            if (!record || !title || !record.score) return '未プレイ'; 
+
+            const score = record.score;
+            if (title.scoreType === 'rate') {
+                const decimals = title.scoreConfig.decimals || 2;
+                return `${score.value.toFixed(decimals)}%`;
+            } else if (title.scoreType === 'score') {
+                return `${score.value.toLocaleString()}点`;
+            } else if (title.scoreType === 'judgment') {
+                if (!score.judgments) return '判定データなし';
+                const judgments = title.scoreConfig.judgments;
+                return `${judgments[0]}: ${score.judgments[judgments[0]] || 0}`;
+            }
+            return '-';
+        }
+
+        function getNormalizedScore(record, title) {
+            if (!record || !title || !record.score) return 0;
+            const score = record.score;
+            
+            if (title.scoreType === 'rate') {
+                return score.value;
+            } else if (title.scoreType === 'score') {
+                const max = title.scoreConfig.maxScore || 1000000;
+                return (score.value / max) * 100;
+            } else if (title.scoreType === 'judgment') {
+                const judgments = title.scoreConfig.judgments;
+                const total = judgments.reduce((sum, j) => sum + (score.judgments[j] || 0), 0);
+                if (total === 0) return 0;
+                // 最上位判定（例: GREAT）の比率を正規化スコアとする
+                const great = score.judgments[judgments[0]] || 0;
+                return (great / total) * 100; 
+            }
+            return 0;
+        }
+
+        function getPersonalBestRecord(songId) {
+            const records = appData.records.filter(r => r.songId === songId);
+            if (records.length === 0) return null;
+
+            const song = appData.songs.find(s => s.id === songId);
+            if (!song) return null;
+            const title = appData.titles.find(t => t.id === song.titleId);
+            if (!title) return null;
+
+            let bestRecord = null;
+            let bestScoreNormalized = -Infinity;
+
+            records.forEach(record => {
+                const currentScoreNormalized = getNormalizedScore(record, title);
+                if (currentScoreNormalized > bestScoreNormalized) {
+                    bestScoreNormalized = currentScoreNormalized;
+                    bestRecord = record;
+                }
+            });
+            return bestRecord;
+        }
+
+        // --- 画面遷移処理 ---
+
+        function showScreen(screenId, contextId = null) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'home-screen') {
+                currentTitleId = null; 
+                renderTitleList(); 
+            } else if (screenId === 'title-add-screen') {
+                // contextIdがなければ新規、あれば編集と判断 (editTitleから呼ばれる際はIDが渡される)
+                if (!contextId) { 
+                    document.getElementById('title-form').reset();
+                    document.getElementById('title-id').value = '';
+                    document.getElementById('title-form-heading').textContent = '新規タイトル追加';
+                    document.getElementById('title-delete-btn').style.display = 'none';
+                }
+                toggleScoreConfig(); 
+            } else if (screenId === 'song-list-screen') {
+                currentTitleId = contextId || currentTitleId;
+                renderSongList(currentTitleId);
+            } else if (screenId === 'song-add-screen') {
+                initSongForm(contextId); 
+            } else if (screenId === 'record-detail-screen') {
+                currentSongId = contextId || currentSongId;
+                renderRecordDetail(currentSongId); 
+            } else if (screenId === 'record-add-screen') {
+                currentSongId = contextId || currentSongId;
+                initRecordForm(contextId);
+            }
+            // モーダルが開いていたら閉じる
+            closeModal();
+        }
+
+        // --- 2.1 タイトル管理 ---
+
+        function toggleScoreConfig() {
+            const type = document.getElementById('score-type').value;
+            document.querySelectorAll('.score-config').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.getElementById(`score-config-${type}`).style.display = 'block';
+        }
+
+        document.getElementById('title-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('title-id').value;
+            const name = document.getElementById('title-name').value;
+            const scoreType = document.getElementById('score-type').value;
+            const hasCombo = document.getElementById('has-combo').checked;
+            const difficultyNames = document.getElementById('difficulty-names').value
+                                        .split(',').map(s => s.trim()).filter(s => s);
+
+            let scoreConfig = {};
+            if (scoreType === 'rate') {
+                scoreConfig = { decimals: parseInt(document.getElementById('rate-decimals').value) };
+            } else if (scoreType === 'score') {
+                scoreConfig = { maxScore: parseInt(document.getElementById('score-max').value) };
+            } else if (scoreType === 'judgment') {
+                scoreConfig = { judgments: document.getElementById('judgment-types').value.split(',').map(s => s.trim()).filter(s => s) };
+            }
+
+            if (!name || !difficultyNames.length) {
+                alert('ゲーム名と難易度リストは必須です。');
+                return;
+            }
+
+            const now = new Date().toISOString();
+            
+            if (id) {
+                const index = appData.titles.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    appData.titles[index] = { ...appData.titles[index], name, scoreType, scoreConfig, hasComboCounting: hasCombo, difficulties: difficultyNames };
+                }
+            } else {
+                const newTitle = {
+                    id: generateId(),
+                    name: name,
+                    scoreType: scoreType,
+                    scoreConfig: scoreConfig,
+                    hasComboCounting: hasCombo,
+                    difficulties: difficultyNames,
+                    createdAt: now
+                };
+                appData.titles.push(newTitle);
+            }
+
+            saveData();
+            showScreen('home-screen'); 
+        });
+
+        function renderTitleList() {
+            const container = document.getElementById('title-list-container');
+            container.innerHTML = '';
+            
+            if (appData.titles.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #7f8c8d;">タイトルがまだ登録されていません。「+」ボタンから追加しましょう！</p>';
+                return;
+            }
+
+            appData.titles.forEach(title => {
+                const songCount = appData.songs.filter(s => s.titleId === title.id).length;
+
+                const card = document.createElement('div');
+                card.className = 'title-card';
+                card.innerHTML = `
+                    <h3>${title.name}</h3>
+                    <div class="title-card-info">
+                        登録曲数: ${songCount}曲 | 難易度: ${title.difficulties.join(', ')}
+                    </div>
+                    <span class="title-card-menu" onclick="event.stopPropagation(); editTitle('${title.id}')">⚙️</span>
+                `;
+                card.onclick = () => showScreen('song-list-screen', title.id);
+                container.appendChild(card);
+            });
+        }
+
+        function editTitle(id) {
+            const title = appData.titles.find(t => t.id === id);
+            if (!title) return;
+
+            document.getElementById('title-id').value = title.id;
+            document.getElementById('title-name').value = title.name;
+            document.getElementById('score-type').value = title.scoreType;
+            document.getElementById('has-combo').checked = title.hasComboCounting;
+            document.getElementById('difficulty-names').value = title.difficulties.join(', ');
+
+            if (title.scoreType === 'rate') {
+                document.getElementById('rate-decimals').value = title.scoreConfig.decimals;
+            } else if (title.scoreType === 'score') {
+                document.getElementById('score-max').value = title.scoreConfig.maxScore;
+            } else if (title.scoreType === 'judgment') {
+                document.getElementById('judgment-types').value = title.scoreConfig.judgments.join(', ');
+            }
+
+            document.getElementById('title-form-heading').textContent = `「${title.name}」を編集`;
+            document.getElementById('title-delete-btn').style.display = 'inline-block';
+            toggleScoreConfig();
+            
+            // IDを渡すことで、編集モードとしてshowScreenを呼び出す
+            showScreen('title-add-screen', id);
+        }
+
+        function deleteTitle() {
+            const id = document.getElementById('title-id').value;
+            const title = appData.titles.find(t => t.id === id);
+            
+            if (!title) return;
+
+            if (confirm(`本当に音ゲータイトル「${title.name}」を削除しますか？\nこれに紐づく全ての楽曲とスコア記録も削除されます。`)) {
+                appData.titles = appData.titles.filter(t => t.id !== id);
+
+                const songsToDelete = appData.songs.filter(s => s.titleId === id);
+                const songIdsToDelete = songsToDelete.map(s => s.id);
+                
+                appData.songs = appData.songs.filter(s => s.titleId !== id);
+                appData.records = appData.records.filter(r => !songIdsToDelete.includes(r.songId));
+
+                saveData();
+                showScreen('home-screen');
+            }
+        }
+
+        // --- 2.2 楽曲管理 ---
+
+        function renderSongList(titleId) {
+            const title = appData.titles.find(t => t.id === titleId);
+            if (!title) {
+                showScreen('home-screen');
+                return;
+            }
+
+            document.getElementById('song-list-title-name').textContent = `🎵 ${title.name} 楽曲一覧`;
+            const filterSelect = document.getElementById('difficulty-filter');
+            filterSelect.innerHTML = '<option value="">全ての難易度</option>';
+            title.difficulties.forEach(diff => {
+                const option = document.createElement('option');
+                option.value = diff;
+                option.textContent = diff;
+                filterSelect.appendChild(option);
+            });
+
+            const currentFilter = filterSelect.value;
+            
+            const container = document.getElementById('song-list-container');
+            container.innerHTML = '';
+
+            let filteredSongs = appData.songs.filter(s => s.titleId === titleId);
+            if (currentFilter) {
+                filteredSongs = filteredSongs.filter(s => s.difficulty === currentFilter);
+            }
+
+            if (filteredSongs.length === 0) {
+                container.innerHTML = `<p style="text-align: center; color: #7f8c8d;">
+                    ${currentFilter ? `「${currentFilter}」の` : ''}楽曲がまだ登録されていません。「+」ボタンから追加しましょう！
+                </p>`;
+                return;
+            }
+
+            filteredSongs.forEach(song => {
+                const pbRecord = getPersonalBestRecord(song.id);
+                const pbScoreStr = formatScore(pbRecord, title);
+                const pbComboStr = pbRecord && title.hasComboCounting && pbRecord.maxCombo !== null ? ` | COMBO: ${pbRecord.maxCombo || '-'}` : '';
+                
+                const card = document.createElement('div');
+                card.className = 'song-card';
+                card.innerHTML = `
+                    <div style="display:flex; align-items: center;">
+                        <img src="${song.imageUri || IMAGE_PLACEHOLDER}" alt="Jacket" style="width: 50px; height: 50px; object-fit: cover; margin-right: 15px; border-radius: 4px;">
+                        <div>
+                            <h3>${song.name} <span style="font-size: 0.8em; color: #e67e22;">(${song.difficulty})</span></h3>
+                            <div class="song-card-pb">
+                                PB: ${pbScoreStr}${pbComboStr}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="song-card-actions">
+                        <button class="secondary-btn" onclick="event.stopPropagation(); editSong('${song.id}')">編集</button>
+                        <button class="secondary-btn" onclick="event.stopPropagation(); copySong('${song.id}')">コピー</button>
+                    </div>
+                `;
+                card.onclick = () => showScreen('record-detail-screen', song.id);
+                container.appendChild(card);
+            });
+        }
+
+        function initSongForm(songId = null) {
+            const title = appData.titles.find(t => t.id === currentTitleId);
+            if (!title) return;
+
+            const form = document.getElementById('song-form');
+            form.reset();
+            document.getElementById('song-id').value = '';
+            document.getElementById('song-delete-btn').style.display = 'none';
+            document.getElementById('song-form-heading').textContent = '新規楽曲登録';
+
+            const diffSelect = document.getElementById('song-difficulty');
+            diffSelect.innerHTML = title.difficulties.map(d => `<option value="${d}">${d}</option>`).join('');
+
+            if (songId) {
+                const song = appData.songs.find(s => s.id === songId);
+                if (!song) return;
+
+                document.getElementById('song-id').value = song.id;
+                document.getElementById('song-name').value = song.name;
+                document.getElementById('song-difficulty').value = song.difficulty;
+                document.getElementById('song-image').value = song.imageUri || '';
+                document.getElementById('song-form-heading').textContent = `「${song.name}」を編集`;
+                document.getElementById('song-delete-btn').style.display = 'inline-block';
+            }
+            showScreen('song-add-screen');
+        }
+
+        function editSong(songId) {
+             // songIdをcontextIdとして渡してフォーム初期化
+             initSongForm(songId); 
+        }
+
+        function copySong(songId) {
+            const originalSong = appData.songs.find(s => s.id === songId);
+            if (!originalSong) return;
+
+            initSongForm();
+            document.getElementById('song-name').value = originalSong.name + ' - コピー';
+            document.getElementById('song-difficulty').value = originalSong.difficulty;
+            document.getElementById('song-image').value = originalSong.imageUri || '';
+            document.getElementById('song-form-heading').textContent = `「${originalSong.name}」をコピーして登録`;
+        }
+
+        document.getElementById('song-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('song-id').value;
+            const name = document.getElementById('song-name').value;
+            const difficulty = document.getElementById('song-difficulty').value;
+            const imageUri = document.getElementById('song-image').value;
+            const titleId = currentTitleId;
+
+            if (!name || !difficulty) {
+                alert('曲名と難易度は必須です。');
+                return;
+            }
+
+            const now = new Date().toISOString();
+            
+            if (id) {
+                const index = appData.songs.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    appData.songs[index] = { ...appData.songs[index], name, difficulty, imageUri: imageUri || null };
+                }
+            } else {
+                const newSong = {
+                    id: generateId(),
+                    titleId: titleId,
+                    name: name,
+                    difficulty: difficulty,
+                    imageUri: imageUri || null,
+                    createdAt: now
+                };
+                appData.songs.push(newSong);
+            }
+
+            saveData();
+            showScreen('song-list-screen', titleId);
+        });
+
+        function deleteSong() {
+            const id = document.getElementById('song-id').value;
+            const song = appData.songs.find(s => s.id === id);
+            
+            if (!song) return;
+
+            if (confirm(`本当に楽曲「${song.name} (${song.difficulty})」を削除しますか？\nこれに紐づく全てのスコア記録も削除されます。`)) {
+                appData.songs = appData.songs.filter(s => s.id !== id);
+                appData.records = appData.records.filter(r => r.songId !== id);
+
+                saveData();
+                showScreen('song-list-screen', currentTitleId);
+            }
+        }
+
+        // --- 2.3 スコア記録機能 ---
+        
+        function initRecordForm(recordId = null) {
+            const song = appData.songs.find(s => s.id === currentSongId);
+            if (!song) return;
+            const title = appData.titles.find(t => t.id === song.titleId);
+            if (!title) return;
+
+            const form = document.getElementById('record-form');
+            form.reset();
+            document.getElementById('record-id').value = '';
+            document.getElementById('record-delete-btn').style.display = 'none';
+            document.getElementById('record-form-heading').textContent = '新規スコア登録';
+            document.getElementById('record-target-song-info').textContent = `${song.name} (${song.difficulty})`;
+
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000; 
+            const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
+            document.getElementById('record-played-at').value = localISOTime;
+
+            const scoreContainer = document.getElementById('record-score-input-container');
+            scoreContainer.innerHTML = '';
+
+            if (title.scoreType === 'rate') {
+                // rateDecimalsに基づいてstep属性を計算し、HTMLに含める (小数点桁数対応)
+                const rateDecimals = title.scoreConfig.decimals || 2;
+                const stepValue = Math.pow(10, -rateDecimals).toFixed(rateDecimals); 
+
+                scoreContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="record-rate">達成率 (%)</label>
+                        <input type="number" id="record-rate" step="${stepValue}" min="0" required>
+                    </div>
+                `;
+            } else if (title.scoreType === 'score') {
+                scoreContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="record-score-value">スコア (点)</label>
+                        <input type="number" id="record-score-value" min="0" required>
+                    </div>
+                `;
+            } else if (title.scoreType === 'judgment') {
+                const judgmentInputs = title.scoreConfig.judgments.map(j => `
+                    <div>
+                        <label for="record-judgment-${j}">${j}数</label>
+                        <input type="number" id="record-judgment-${j}" min="0" value="0" required>
+                    </div>
+                `).join('');
+
+                scoreContainer.innerHTML = `
+                    <div class="judgment-input-group">
+                        ${judgmentInputs}
+                    </div>
+                `;
+            }
+
+            document.getElementById('record-combo-group').style.display = title.hasComboCounting ? 'block' : 'none';
+
+            if (recordId) {
+                const record = appData.records.find(r => r.id === recordId);
+                if (!record) return;
+
+                document.getElementById('record-id').value = record.id;
+                document.getElementById('record-form-heading').textContent = 'スコア編集';
+                document.getElementById('record-delete-btn').style.display = 'inline-block';
+                
+                document.getElementById('record-played-at').value = record.playedAt.slice(0, 16); 
+                document.getElementById('record-memo').value = record.memo || '';
+                if (title.hasComboCounting) {
+                    document.getElementById('record-max-combo').value = record.maxCombo || 0;
+                }
+
+                if (title.scoreType === 'rate') {
+                    document.getElementById('record-rate').value = record.score.value;
+                } else if (title.scoreType === 'score') {
+                    document.getElementById('record-score-value').value = record.score.value;
+                } else if (title.scoreType === 'judgment') {
+                    title.scoreConfig.judgments.forEach(j => {
+                        document.getElementById(`record-judgment-${j}`).value = record.score.judgments[j] || 0;
+                    });
+                }
+            }
+        }
+
+        document.getElementById('record-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const song = appData.songs.find(s => s.id === currentSongId);
+            const title = appData.titles.find(t => t.id === song.titleId);
+
+            const recordId = document.getElementById('record-id').value;
+            const playedAt = document.getElementById('record-played-at').value;
+            const maxCombo = title.hasComboCounting ? parseInt(document.getElementById('record-max-combo').value) || 0 : null;
+            const memo = document.getElementById('record-memo').value;
+
+            let recordScore = {};
+
+            if (title.scoreType === 'rate') {
+                recordScore = { value: parseFloat(document.getElementById('record-rate').value) };
+            } else if (title.scoreType === 'score') {
+                recordScore = { value: parseInt(document.getElementById('record-score-value').value) };
+            } else if (title.scoreType === 'judgment') {
+                let judgments = {};
+                title.scoreConfig.judgments.forEach(j => {
+                    judgments[j] = parseInt(document.getElementById(`record-judgment-${j}`).value) || 0;
+                });
+                recordScore = { judgments: judgments };
+            }
+
+            if (isNaN(recordScore.value) && title.scoreType !== 'judgment') {
+                alert('スコア/達成率を正しく入力してください。');
+                return;
+            }
+
+            let newRecord = {
+                id: recordId || generateId(),
+                songId: currentSongId,
+                playedAt: playedAt,
+                score: recordScore,
+                maxCombo: maxCombo,
+                memo: memo,
+                isPersonalBest: false 
+            };
+
+            if (recordId) {
+                appData.records = appData.records.filter(r => r.id !== recordId);
+            }
+
+            appData.records.push(newRecord);
+            appData.records.sort((a, b) => new Date(a.playedAt) - new Date(b.playedAt));
+
+            recalculatePersonalBests(currentSongId, title);
+
+            saveData();
+            alert(recordId ? 'スコアを編集しました。' : 'スコアを記録しました。');
+            showScreen('record-detail-screen', currentSongId);
+        });
+        
+        function deleteRecord() {
+            const id = document.getElementById('record-id').value;
+            if (!confirm('本当にこのスコア記録を削除しますか？')) return;
+
+            appData.records = appData.records.filter(r => r.id !== id);
+            
+            const song = appData.songs.find(s => s.id === currentSongId);
+            const title = appData.titles.find(t => t.id === song.titleId);
+            recalculatePersonalBests(currentSongId, title);
+
+            saveData();
+            showScreen('record-detail-screen', currentSongId);
+        }
+
+        function recalculatePersonalBests(songId, title) {
+            appData.records = appData.records.map(r => {
+                if (r.songId === songId) {
+                    r.isPersonalBest = false;
+                }
+                return r;
+            });
+
+            const allRecordsForSong = appData.records.filter(r => r.songId === songId);
+            if (allRecordsForSong.length === 0) return;
+            
+            allRecordsForSong.sort((a, b) => {
+                return getNormalizedScore(b, title) - getNormalizedScore(a, title);
+            });
+            
+            const actualPBId = allRecordsForSong[0].id;
+
+            appData.records = appData.records.map(r => {
+                if (r.id === actualPBId) {
+                    r.isPersonalBest = true;
+                }
+                return r;
+            });
+        }
+
+        // --- 2.4 スコア詳細・グラフ表示 ---
+        
+        function renderRecordDetail(songId) {
+            const song = appData.songs.find(s => s.id === songId);
+            if (!song) return;
+            const title = appData.titles.find(t => t.id === song.titleId);
+            if (!title) return;
+
+            const records = appData.records
+                .filter(r => r.songId === songId)
+                .sort((a, b) => new Date(b.playedAt) - new Date(a.playedAt));
+
+            document.getElementById('record-detail-song-name').textContent = `📊 ${song.name} (${song.difficulty})`;
+            document.getElementById('jacket-image').src = song.imageUri || IMAGE_PLACEHOLDER;
+
+            const pbRecord = records.find(r => r.isPersonalBest) || getPersonalBestRecord(songId);
+            if (pbRecord) {
+                const pbScoreStr = formatScore(pbRecord, title);
+                const pbComboStr = title.hasComboCounting && pbRecord.maxCombo !== null ? ` | COMBO: ${pbRecord.maxCombo}` : '';
+                document.getElementById('current-pb').innerHTML = `${pbScoreStr}${pbComboStr}`;
+                document.getElementById('current-pb-date').textContent = `[${formatDateTime(pbRecord.playedAt)} 記録]`;
+            } else {
+                document.getElementById('current-pb').textContent = '未プレイ';
+                document.getElementById('current-pb-date').textContent = '';
+            }
+            
+            // グラフエリアを拡大可能にする
+            const chartContainer = document.getElementById('chart-container');
+            chartContainer.classList.add('clickable');
+            chartContainer.onclick = openModal;
+            
+            renderHistoryList(records, title);
+
+            // 通常表示のグラフ描画
+            drawChart(records, title, 'score-chart');
+        }
+
+        function renderHistoryList(records, title) {
+            const container = document.getElementById('record-history-list');
+            container.innerHTML = '';
+
+            if (records.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #7f8c8d;">まだプレイ履歴がありません。</p>';
+                return;
+            }
+
+            records.forEach(record => {
+                const scoreDisplay = formatScore(record, title);
+                const comboDisplay = title.hasComboCounting && record.maxCombo !== null ? ` | ${record.maxCombo} Combo` : '';
+                const memoIcon = record.memo ? '<span class="record-memo-icon">📝</span>' : '';
+                
+                const item = document.createElement('div');
+                item.className = 'record-history-item' + (record.isPersonalBest ? ' pb-highlight' : '');
+                item.setAttribute('onclick', `showScreen('record-add-screen', '${record.id}')`);
+                item.innerHTML = `
+                    <div style="display:flex; align-items:center;">
+                        <span class="record-date">${formatDateTime(record.playedAt)}</span>
+                        <span class="record-score-display">${scoreDisplay}</span>${comboDisplay}${memoIcon}
+                    </div>
+                    <span>${record.isPersonalBest ? '⭐️ PB!' : '詳細/編集'}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+/*/**
+         * グラフを描画する関数 (自動スケーリングロジック改善)
+         * @param {Array<Object>} records - スコア記録の配列
+         * @param {Object} title - タイトル情報
+         * @param {string} canvasId - 描画対象のcanvas ID (例: 'score-chart' または 'modal-score-chart')
+         */
+        function drawChart(records, title, canvasId) {
+            const canvas = document.getElementById(canvasId); 
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // スコアが1件以下の場合はグラフを描画しない
+            const recordsWithScore = records.filter(r => 
+                (title.scoreType !== 'judgment' && r.score && r.score.value !== undefined) || 
+                (title.scoreType === 'judgment' && r.score && r.score.judgments)
+            );
+
+            if (recordsWithScore.length <= 1) {
+                ctx.fillStyle = '#7f8c8d';
+                ctx.fillText(recordsWithScore.length === 0 ? 'プレイ履歴がありません。' : '履歴が1件のみのためグラフは非表示です。', 5, canvas.height / 2); 
+                return;
+            }
+
+            const sortedRecords = [...recordsWithScore].sort((a, b) => new Date(a.playedAt) - new Date(b.playedAt));
+
+            // --- グラフのデータ収集とスケーリング ---
+            let displayScores = [];
+            
+            if (title.scoreType === 'rate') {
+                displayScores = sortedRecords.map(r => r.score.value);
+            } else if (title.scoreType === 'score') {
+                displayScores = sortedRecords.map(r => r.score.value);
+            } else {
+                displayScores = sortedRecords.map(r => getNormalizedScore(r, title));
+            }
+            
+            const minRaw = Math.min(...displayScores);
+            const maxRaw = Math.max(...displayScores);
+            
+            let yMin, yMax, yInterval, baselineValue;
+            let displayDecimals = 0;
+            
+            // 【修正 5】目標の目盛り数を約8つに変更
+            const targetTickCount = 8; 
+
+            if (title.scoreType === 'rate') {
+                // 達成率型: minRate〜maxRate ±マージン
+                const margin = 0.1; // マージンを増やし微細な変化を強調
+                const fixed = title.scoreConfig.decimals || 2;
+                displayDecimals = fixed;
+
+                const requiredMinRange = 0.1; // 最小表示範囲を少し拡大
+                let currentRange = maxRaw - minRaw;
+                
+                if (currentRange < requiredMinRange) {
+                    const center = (minRaw + maxRaw) / 2;
+                    yMin = center - requiredMinRange / 2;
+                    yMax = center + requiredMinRange / 2;
+                } else {
+                    yMin = minRaw - margin;
+                    yMax = maxRaw + margin;
+                }
+                
+                // 100%の達成率がある場合、yMaxを100.0で固定しないように調整
+                if (maxRaw > 99.9 && yMax < maxRaw + 0.01) {
+                     yMax = maxRaw + 0.01;
+                }
+                
+                const roundFactor = Math.pow(10, displayDecimals);
+                yMin = Math.floor(yMin * roundFactor) / roundFactor;
+                yMax = Math.ceil(yMax * roundFactor) / roundFactor;
+
+                // メモリ間隔を自動計算（約8分割）
+                yInterval = (yMax - yMin) / targetTickCount;
+                const intervalOptions = [0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0];
+                for (let i = 0; i < intervalOptions.length; i++) {
+                    if (yInterval <= intervalOptions[i]) {
+                        yInterval = intervalOptions[i];
+                        break;
+                    }
+                }
+                
+                baselineValue = 100.0; 
+
+            } else if (title.scoreType === 'score') {
+                // スコア型: minScore〜maxScore ±マージン
+                const margin = 1000; // マージンを増やし微細な変化を強調
+                yMin = Math.max(0, minRaw - margin);
+                yMax = maxRaw + margin;
+                
+                if (yMax - yMin < 2000) { // 最小表示範囲を拡大
+                     const center = (yMin + yMax) / 2;
+                     yMin = Math.max(0, center - 1000);
+                     yMax = center + 1000;
+                }
+
+                // 目盛り間隔の計算 (約8分割)
+                const tempInterval = (yMax - yMin) / targetTickCount; 
+                
+                const powerOfTen = Math.pow(10, Math.floor(Math.log10(tempInterval)));
+                
+                let roundedInterval;
+                const normalizedInterval = tempInterval / powerOfTen;
+
+                if (normalizedInterval <= 1) {
+                    roundedInterval = 1 * powerOfTen;
+                } else if (normalizedInterval <= 2) {
+                    roundedInterval = 2 * powerOfTen;
+                } else if (normalizedInterval <= 5) {
+                    roundedInterval = 5 * powerOfTen;
+                } else {
+                    roundedInterval = 10 * powerOfTen;
+                }
+                
+                yInterval = roundedInterval;
+                
+                // yMin, yMaxをメモリ間隔で丸める
+                yMin = Math.floor(yMin / yInterval) * yInterval;
+                yMax = Math.ceil(yMax / yInterval) * yInterval;
+
+                baselineValue = title.scoreConfig.maxScore || 1000000;
+                displayDecimals = 0; 
+            
+            } else { // judgment or fallback
+                // 判定型: 正規化スコア(0-100%)を使用 (ここは細かくしすぎない)
+                yMin = 0;
+                yMax = 105;
+                yInterval = 10; // 10%刻み
+                baselineValue = 100;
+                displayDecimals = 0;
+            }
+            
+            const scoreRange = yMax - yMin;
+            if (scoreRange <= 0) {
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillText('グラフ描画範囲が不正です。', 5, canvas.height / 2);
+                return;
+            }
+
+            // --- グラフ描画エリア設定 ---
+            const leftPadding = 45; 
+            const rightPadding = 10;
+            const topPadding = 10;
+            const bottomPadding = 20;
+
+            const chartWidth = canvas.width - leftPadding - rightPadding;
+            const chartHeight = canvas.height - topPadding - bottomPadding;
+            
+            // --- データのプロットと描画 (以下変更なし) ---
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const pointRadius = 5;
+
+            displayScores.forEach((score, i) => {
+                const x = leftPadding + (i / (displayScores.length - 1)) * chartWidth;
+                const y = topPadding + chartHeight - ((score - yMin) / scoreRange) * chartHeight;
+
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // --- 補助線 (Baseline) ---
+            const baselineY = topPadding + chartHeight - ((baselineValue - yMin) / scoreRange) * chartHeight;
+            if (baselineY > topPadding && baselineY < (canvas.height - bottomPadding)) {
+                 ctx.strokeStyle = '#e74c3c'; 
+                 ctx.lineWidth = 1;
+                 ctx.setLineDash([5, 5]); 
+                 ctx.beginPath();
+                 ctx.moveTo(leftPadding, baselineY);
+                 ctx.lineTo(canvas.width - rightPadding, baselineY);
+                 ctx.stroke();
+                 ctx.setLineDash([]); 
+            }
+
+            // --- ポイント描画 ---
+            let sumScore = 0;
+            displayScores.forEach((score, i) => {
+                const record = sortedRecords[i];
+                const x = leftPadding + (i / (displayScores.length - 1)) * chartWidth;
+                const y = topPadding + chartHeight - ((score - yMin) / scoreRange) * chartHeight;
+
+                ctx.fillStyle = record.isPersonalBest ? '#ffc107' : '#3498db'; 
+                ctx.beginPath();
+                ctx.arc(x, y, record.isPersonalBest ? pointRadius + 1 : pointRadius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                sumScore += score;
+            });
+            
+            // --- 平均ライン (スコア型のみ) ---
+            if (title.scoreType === 'score' && displayScores.length > 0) {
+                 const averageScore = sumScore / displayScores.length;
+                 const averageY = topPadding + chartHeight - ((averageScore - yMin) / scoreRange) * chartHeight;
+                 
+                 ctx.strokeStyle = 'rgba(44, 62, 80, 0.5)'; 
+                 ctx.lineWidth = 1;
+                 ctx.beginPath();
+                 ctx.moveTo(leftPadding, averageY);
+                 ctx.lineTo(canvas.width - rightPadding, averageY);
+                 ctx.stroke();
+            }
+
+            // --- Y軸メモリ描画 ---
+            ctx.fillStyle = '#7f8c8d';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'right';
+
+            // メモリを描画
+            for (let score = yMin; score <= yMax; score += yInterval) {
+                 const y = topPadding + chartHeight - ((score - yMin) / scoreRange) * chartHeight;
+                 if (y >= topPadding && y <= canvas.height - bottomPadding) {
+                     const label = score.toFixed(displayDecimals).toLocaleString(); 
+                     ctx.fillText(label, leftPadding - 5, y + 4); 
+                 }
+            }
+            
+            // --- X軸日付描画 ---
+            ctx.textAlign = 'left';
+            const dates = sortedRecords.map(r => formatDateTime(r.playedAt).split(' ')[0]);
+
+            if (dates.length > 0) {
+                ctx.fillText(dates[0], leftPadding, canvas.height - 5);
+                if (dates.length > 1) {
+                    const middleIndex = Math.floor(dates.length / 2);
+                    ctx.textAlign = 'center';
+                    ctx.fillText(dates[middleIndex], canvas.width / 2, canvas.height - 5);
+                }
+                ctx.textAlign = 'right';
+                ctx.fillText(dates[dates.length - 1], canvas.width - rightPadding, canvas.height - 5);
+            }
+            ctx.textAlign = 'left';
+        }
+
+// --- グラフ拡大モーダル制御 ---
+
+        function openModal() {
+            const modal = document.getElementById('chart-modal');
+            modal.style.display = 'block';
+
+            const song = appData.songs.find(s => s.id === currentSongId);
+            const title = appData.titles.find(t => t.id === song.titleId);
+            document.getElementById('modal-chart-title').textContent = `📈 ${song.name} (${song.difficulty}) スコア推移`;
+            
+            const modalContent = document.querySelector('#chart-modal > div');
+            const modalCanvas = document.getElementById('modal-score-chart');
+            
+            // 【修正点 7】モーダルのクライアント幅から、CSSで設定したパディングを引いて解像度を設定
+            // CSSのパディング: 左右50px + 20px = 70px (左右計120px)
+            const paddingHorizontal = 70; // (左50 + 右20)
+            const paddingVertical = 70; // タイトル高さ + 上下パディング
+
+            const contentWidth = modalContent.clientWidth - paddingHorizontal; 
+            const contentHeight = modalContent.clientHeight - paddingVertical;
+            
+            modalCanvas.width = contentWidth;
+            modalCanvas.height = contentHeight;
+
+            // 拡大表示用に再描画
+            const records = appData.records
+                .filter(r => r.songId === currentSongId)
+                .sort((a, b) => new Date(b.playedAt) - new Date(a.playedAt));
+
+            // モーダルのキャンバスに描画 (ID: 'modal-score-chart' を使用)
+            drawChart(records, title, 'modal-score-chart'); 
+        }
+
+        function closeModal() {
+            document.getElementById('chart-modal').style.display = 'none';
+        }
+        
+        // ESCキーでモーダルを閉じる
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('chart-modal').style.display === 'block') {
+                closeModal();
+            }
+        });
+
+
+        // --- アプリ起動時の処理 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            showScreen('home-screen'); 
+            toggleScoreConfig(); 
+        });
+    </script>
+</body>
+</html>
